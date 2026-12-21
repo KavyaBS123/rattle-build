@@ -4,12 +4,14 @@
 //! The decision comes from `may_write` and `is_secret`, whose contracts are proved.
 //! This IO glue around them is not proved.
 
+#![dialect(Rust)]
+
 use std::io;
 use guard::{is_secret, may_write};
 
 const INPUT: u32 = 0;
 
-#[unconfined]
+
 fn main() -> u8 {
     let mut buf = Vec::new();
     let mut chunk = [0; 4096];
