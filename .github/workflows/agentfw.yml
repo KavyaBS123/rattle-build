@@ -38,12 +38,17 @@ jobs:
           bazel build //agentfw/guard //agentfw/core:afw_core 2>&1 | tee ../verify.log
           cp -L bazel-bin/agentfw/core/afw_core ../agent-firewall-core-linux-x86_64
       - name: Smoke test
+        shell: bash
         run: |
+          set +e
           B=./agent-firewall-core-linux-x86_64
-          printf 'W\0/home/u/app\0/home/u/app/src/a.js' | $B; test $? -eq 0
-          printf 'W\0/home/u/app\0/home/u/app/../../etc/x' | $B; test $? -eq 1
-          printf 'R\0/home/u/app\0/home/u/.ssh/id_rsa' | $B; test $? -eq 1
-          printf 'R\0/home/u/app\0/home/u/app/.env' | $B; test $? -eq 1
+          check() { printf "$1" | $B; got=$?; [ "$got" = "$2" ] || { echo "FAIL $1 want $2 got $got"; exit 1; }; }
+          check 'W\0/home/u/app\0/home/u/app/src/a.js' 0
+          check 'W\0/home/u/app\0/home/u/app/../../etc/x' 1
+          check 'W\0/home/u/app\0/home/u/apple/x' 1
+          check 'R\0/\0/home/u/.ssh/id_rsa' 1
+          check 'R\0/\0/home/u/app/.env' 1
+          check 'R\0/\0/home/u/app/src/main.js' 0
           echo smoke ok
       - if: always()
         uses: actions/upload-artifact@v4
