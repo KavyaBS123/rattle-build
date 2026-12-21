@@ -29,8 +29,8 @@ jobs:
         working-directory: rattle
         run: |
           set -o pipefail
-          bazel build //agentfw/guard //agentfw/core:agent-firewall-core 2>&1 | tee ../verify.log
-          cp -L bazel-bin/agentfw/core/agent-firewall-core ../agent-firewall-core-linux-x86_64
+          bazel build //agentfw/guard //agentfw/core:afw_core 2>&1 | tee ../verify.log
+          cp -L bazel-bin/agentfw/core/afw_core ../agent-firewall-core-linux-x86_64
       - name: Smoke test
         run: |
           B=./agent-firewall-core-linux-x86_64

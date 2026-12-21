@@ -11,12 +11,17 @@ pop [] = []
 pop (x ∷ []) = []
 pop (x ∷ y ∷ rest) = x ∷ pop (y ∷ rest)
 
+abbrev pub eqb_list : List ℕ → List ℕ → Bool
+eqb_list [] [] = true
+eqb_list [] (b ∷ ys) = false
+eqb_list (a ∷ xs) [] = false
+eqb_list (a ∷ xs) (b ∷ ys) = eqb a b && eqb_list xs ys
+
 -- One component: "" and "." change nothing, ".." pops, anything else is pushed.
 abbrev pub step : List (List ℕ) → List ℕ → List (List ℕ)
-step st [] = st
-step st (46 ∷ []) = st
-step st (46 ∷ 46 ∷ []) = pop st
-step st c = st ++ [ c ]
+step st c = cond (eqb_list c []) st
+  (cond (eqb_list c [ 46 ]) st
+  (cond (eqb_list c [ 46, 46 ]) (pop st) (st ++ [ c ])))
 
 -- Scan bytes: `st` is the stack so far, `cur` the component being read.
 abbrev pub scan : List (List ℕ) → List ℕ → List ℕ → List (List ℕ)
@@ -29,11 +34,6 @@ canon path = scan [] [] path
 -- `p` is `r` or lies under it.
 abbrev pub Under : List (List ℕ) → List (List ℕ) → Type 0
 Under r p = take (length r) p ≡ r
-
-abbrev pub eqb_list : List ℕ → List ℕ → Bool
-eqb_list [] [] = true
-eqb_list (a ∷ as) (b ∷ bs) = eqb a b && eqb_list as bs
-eqb_list _ _ = false
 
 -- ".ssh" ".aws" ".gnupg" ".kube"
 abbrev pub secret_dir : List ℕ → Bool
@@ -52,7 +52,7 @@ any_dir (c ∷ cs) = secret_dir c || any_dir cs
 abbrev pub last_file : List (List ℕ) → Bool
 last_file [] = false
 last_file (c ∷ []) = secret_file c
-last_file (c ∷ cs) = last_file cs
+last_file (c ∷ d ∷ cs) = last_file (d ∷ cs)
 
 abbrev pub Secret : List (List ℕ) → Type 0
 Secret p = (any_dir p || last_file p) ≡ true
