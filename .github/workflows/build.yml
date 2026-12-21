@@ -1,7 +1,11 @@
 name: build-rattle
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      resume_run: { description: "Run id whose phase1 artifact to reuse (skips phase1)", required: false, default: "" }
 jobs:
   phase1:
+    if: inputs.resume_run == ''
     runs-on: ubuntu-latest
     timeout-minutes: 355
     steps:
@@ -21,6 +25,8 @@ jobs:
         with: { name: build1, path: build.tgz, retention-days: 5 }
   phase2:
     needs: phase1
+    if: always() && (needs.phase1.result == 'success' || needs.phase1.result == 'skipped')
+    permissions: { actions: read, contents: read }
     runs-on: ubuntu-latest
     timeout-minutes: 355
     steps:
@@ -28,7 +34,10 @@ jobs:
       - *swap
       - *rust
       - uses: actions/download-artifact@v4
-        with: { name: build1 }
+        with:
+          name: build1
+          run-id: ${{ inputs.resume_run || github.run_id }}
+          github-token: ${{ github.token }}
       - run: tar -C rattle -xzf build.tgz && rm build.tgz
       - run: time ci/stage.sh 2
       - run: tar -C rattle -czf build.tgz build
@@ -36,6 +45,7 @@ jobs:
         with: { name: build2, path: build.tgz, retention-days: 5 }
   phase3:
     needs: phase2
+    if: always() && needs.phase2.result == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 355
     steps:

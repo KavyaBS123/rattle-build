@@ -12,10 +12,13 @@ case $phase in
     echo "Stage 0"; build_antt; generate_sources; bootstrap/mounts/generate.sh
     echo "Stage 1"; compile_with_antt build/stage1/bootstrap ;;
   2)
+    # A fresh runner has no crates on disk, and build_image runs cargo --offline.
+    (cd ../antt && cargo fetch --locked)
     generate_sources; bootstrap/mounts/generate.sh
     echo "Stage 2"; compile_with_prover build/stage1/bootstrap build/stage2
     build_image; link build/stage1/bootstrap build/stage2 rattle --image $image ;;
   3)
+    (cd ../antt && cargo fetch --locked)
     echo "Stage 3"; optimize build/stage2/rattle build/stage3
     link build/stage2/rattle build/stage3 rattle --image $image
     install build/stage3/rattle build/rattle; sha256sum build/rattle ;;
