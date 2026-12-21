@@ -2,7 +2,8 @@ from RattleGenerated.Prelude use ThisTarget
 mod invariants ⦃this_target : ThisTarget⦄ where
 
 from Rattle.guard.crate.given use canon-given, may_write-given, is_secret-given
-from Rattle.guard.specs use scan, canon, prefix, any_dir
+from Rattle.guard.specs use scan, prefix, any_dir
+from Rattle.guard.specs use canon as spec_canon
 from Prim.Native.Nat use suc, zero
 from RattleGenerated.Prelude use
     Bool, List, None, Some, [], drop, false, length, true, ℕ, ◌-◌, ◌<◌, ◌≡◌, ◌≤◌, ◌+◌
@@ -10,7 +11,7 @@ from RattleGenerated.Prelude use
 -- What is left to read, from the state so far, gives the whole path's answer.
 abbrev pub canon {𝓁} : canon-given {𝓁, _}
 canon = record {
-  loop-b = λ now. scan now.stack now.cur now.b-iterator ≡ canon now.path.now;
+  loop-b = λ now. scan now.stack now.cur now.b-iterator ≡ spec_canon now.path.now;
 }
 
 -- Everything before i matched, so the answer is the answer for the rest.

@@ -1,9 +1,29 @@
 from RattleGenerated.Prelude use ThisTarget
 mod proofs ⦃this_target : ThisTarget⦄ where
 
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use
+    Bool, List, None, Some, [], drop, false, length, true, ℕ, ◌<◌, ◌≡◌, ◌≤◌, ◌+◌, ◌&&◌, ◌∷◌, refl
 from Rattle.core.specs.Lemmas.Auto use auto, with_lists, with_elements
-from native.List use elements, lengths
+from Rattle.core.specs.Lemmas.Unsafe.Elements use drop_next
+from native.List use elements, lengths, get_elem?
 from std.List use append-nil, append_assoc
+from std.Path use ap, sym, ◌∙◌
+from Rattle.guard.specs use prefix, same
 
--- Goals the tactic leaves are answered here once the compiler prints them.
-pub ruleset default_tactic = (auto, with_lists, with_elements, elements, lengths, append-nil, append_assoc)
+-- A longer root is never a prefix.
+pub prefix-short : (r p : List (List ℕ)) → length p < length r → prefix r p ≡ false
+prefix-short [] p h = absurd (grind (lengths))
+prefix-short (x ∷ xs) [] h = refl
+prefix-short (x ∷ xs) (y ∷ ys) h =
+  let h2 : length ys < length xs = grind (lengths) in
+  grind (prefix-short xs ys h2)
+
+-- Comparing from position i: the i-th components, then the rest.
+pub prefix-drop : (r p : List (List ℕ)) (i : ℕ) {x y : List ℕ}
+    → get_elem? r i ≡ Some x → get_elem? p i ≡ Some y
+    → prefix (drop i r) (drop i p) ≡ (same x y && prefix (drop (i + 1) r) (drop (i + 1) p))
+prefix-drop r p i fx fy = rw (drop_next r i fx, drop_next p i fy) refl
+
+pub ruleset default_tactic = (auto, with_lists, with_elements, elements, lengths, append-nil, append_assoc,
+  prefix-short, prefix-drop)
